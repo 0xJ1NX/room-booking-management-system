@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String   @default("GUEST") // ADMIN, OWNER, GUEST
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  rooms     Room[]   // Rooms owned by this user (if OWNER)
+  bookings  Booking[] // Bookings made by this user (if GUEST)
+}
+
+model Room {
+  id          Int      @id @default(autoincrement())
+  name        String
+  price       Float
+  capacity    Int
+  ownerId     Int
+  owner       User     @relation(fields: [ownerId], references: [id])
+  bookings    Booking[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  startDate DateTime
+  endDate   DateTime
+  status    String        @default("PENDING") // PENDING, CONFIRMED, CANCELLED
+  roomId    Int
+  room      Room          @relation(fields: [roomId], references: [id])
+  guestId   Int
+  guest     User          @relation(fields: [guestId], references: [id])
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
